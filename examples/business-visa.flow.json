@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "1.0",
+  "visaTypeCode": "business_visa",
+  "startState": "collect_business_trip",
+  "states": [
+    {
+      "id": "collect_business_trip",
+      "type": "form",
+      "title": {
+        "en": "Business trip details",
+        "ar": "تفاصيل رحلة العمل"
+      },
+      "fields": [
+        {
+          "key": "company_name",
+          "type": "text",
+          "required": true,
+          "label": {
+            "en": "Company name",
+            "ar": "اسم الشركة"
+          }
+        },
+        {
+          "key": "meeting_purpose",
+          "type": "text",
+          "required": true,
+          "label": {
+            "en": "Meeting purpose",
+            "ar": "الغرض من الاجتماع"
+          }
+        }
+      ],
+      "next": "upload_passport"
+    },
+    {
+      "id": "upload_passport",
+      "type": "document",
+      "title": {
+        "en": "Upload passport",
+        "ar": "تحميل جواز السفر"
+      },
+      "documentType": "passport",
+      "required": true,
+      "validation": {
+        "ocr": true,
+        "extractFields": ["full_name", "passport_number", "nationality", "expiry_date"],
+        "rules": [
+          {
+            "id": "passport_validity_6_months",
+            "field": "expiry_date",
+            "operator": "greater_than_days_from_today",
+            "value": 180,
+            "failureMessage": {
+              "en": "Your passport must be valid for at least 6 months.",
+              "ar": "يجب أن يكون جواز السفر صالحاً لمدة 6 أشهر على الأقل."
+            }
+          }
+        ]
+      },
+      "onSuccess": "collect_business_accommodation",
+      "onFailure": "explain_document_error"
+    },
+    {
+      "id": "explain_document_error",
+      "type": "llm",
+      "agent": "visa_specific_agent",
+      "instruction": {
+        "en": "Explain the passport validation issue in simple business-traveler language.",
+        "ar": "اشرح مشكلة التحقق من جواز السفر بلغة بسيطة للمسافر بغرض العمل."
+      },
+      "outputMode": "message",
+      "next": "upload_passport"
+    },
+    {
+      "id": "collect_business_accommodation",
+      "type": "form",
+      "title": {
+        "en": "Business accommodation",
+        "ar": "سكن رحلة العمل"
+      },
+      "fields": [
+        {
+          "key": "accommodation_option",
+          "type": "select",
+          "required": true,
+          "label": {
+            "en": "Accommodation type",
+            "ar": "نوع السكن"
+          },
+          "options": ["company_arranged_hotel", "self_booked_hotel", "host_company_guest_house"],
+          "subFields": [
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "company_arranged_hotel"
+              },
+              "fields": [
+                {
+                  "key": "company_contact_email",
+                  "type": "email",
+                  "required": true,
+                  "label": {
+                    "en": "Company contact email",
+                    "ar": "البريد الإلكتروني لمسؤول الشركة"
+                  }
+                }
+              ]
+            },
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "self_booked_hotel"
+              },
+              "fields": [
+                {
+                  "key": "hotel_booking_reference",
+                  "type": "text",
+                  "required": true,
+                  "label": {
+                    "en": "Hotel booking reference",
+                    "ar": "رقم حجز الفندق"
+                  }
+                }
+              ]
+            },
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "host_company_guest_house"
+              },
+              "fields": [
+                {
+                  "key": "host_company_name",
+                  "type": "text",
+                  "required": true,
+                  "label": {
+                    "en": "Host company name",
+                    "ar": "اسم الشركة المستضيفة"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "submit_application"
+    },
+    {
+      "id": "submit_application",
+      "type": "submit",
+      "title": {
+        "en": "Submit application",
+        "ar": "إرسال الطلب"
+      },
+      "next": null
+    }
+  ]
+}

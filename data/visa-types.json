@@ -1,0 +1,77 @@
+[
+  {
+    "id": "visa_tourist",
+    "code": "tourist_visa",
+    "name": {
+      "en": "Tourist Visa",
+      "ar": "تأشيرة سياحية"
+    },
+    "description": {
+      "en": "For short tourism visits.",
+      "ar": "للزيارات السياحية القصيرة."
+    },
+    "category": "visit",
+    "status": "active",
+    "flowPath": "examples/tourist-visa.flow.json"
+  },
+  {
+    "id": "visa_business",
+    "code": "business_visa",
+    "name": {
+      "en": "Business Visa",
+      "ar": "تأشيرة أعمال"
+    },
+    "description": {
+      "en": "For meetings, conferences, and short business trips.",
+      "ar": "للاجتماعات والمؤتمرات ورحلات العمل القصيرة."
+    },
+    "category": "business",
+    "status": "active",
+    "flowPath": "examples/business-visa.flow.json"
+  },
+  {
+    "id": "visa_family",
+    "code": "family_visit_visa",
+    "name": {
+      "en": "Family Visit Visa",
+      "ar": "تأشيرة زيارة عائلية"
+    },
+    "description": {
+      "en": "For visiting a family member or relative.",
+      "ar": "لزيارة أحد أفراد العائلة أو الأقارب."
+    },
+    "category": "family",
+    "status": "active",
+    "flowPath": "examples/family-visit-visa.flow.json"
+  },
+  {
+    "id": "visa_medical",
+    "code": "medical_treatment_visa",
+    "name": {
+      "en": "Medical Treatment Visa",
+      "ar": "تأشيرة علاج طبي"
+    },
+    "description": {
+      "en": "For medical appointments, treatment, or hospital visits.",
+      "ar": "للمواعيد الطبية أو العلاج أو زيارة المستشفى."
+    },
+    "category": "medical",
+    "status": "active",
+    "flowPath": "examples/medical-visa.flow.json"
+  },
+  {
+    "id": "visa_transit",
+    "code": "transit_visa",
+    "name": {
+      "en": "Transit Visa",
+      "ar": "تأشيرة عبور"
+    },
+    "description": {
+      "en": "For short stopovers and connecting flights through Qatar.",
+      "ar": "للتوقف القصير ورحلات المتابعة عبر قطر."
+    },
+    "category": "transit",
+    "status": "active",
+    "flowPath": "data/generated-flows/transit_visa.flow.json"
+  }
+]

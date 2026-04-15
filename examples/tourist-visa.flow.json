@@ -1,0 +1,235 @@
+{
+  "schemaVersion": "1.0",
+  "visaTypeCode": "tourist_visa",
+  "startState": "collect_trip_intent",
+  "states": [
+    {
+      "id": "collect_trip_intent",
+      "type": "form",
+      "title": {
+        "en": "Trip details",
+        "ar": "تفاصيل الرحلة"
+      },
+      "fields": [
+        {
+          "key": "purpose_of_visit",
+          "type": "select",
+          "required": true,
+          "label": {
+            "en": "Purpose of visit",
+            "ar": "الغرض من الزيارة"
+          },
+          "options": ["tourism", "family_visit", "business"]
+        },
+        {
+          "key": "planned_arrival_date",
+          "type": "date",
+          "required": true,
+          "label": {
+            "en": "Planned arrival date",
+            "ar": "تاريخ الوصول المتوقع"
+          }
+        },
+        {
+          "key": "stay_duration_days",
+          "type": "number",
+          "required": true,
+          "label": {
+            "en": "Stay duration in days",
+            "ar": "مدة الإقامة بالأيام"
+          }
+        }
+      ],
+      "next": "upload_passport"
+    },
+    {
+      "id": "upload_passport",
+      "type": "document",
+      "title": {
+        "en": "Upload passport",
+        "ar": "تحميل جواز السفر"
+      },
+      "documentType": "passport",
+      "required": true,
+      "validation": {
+        "ocr": true,
+        "extractFields": ["full_name", "passport_number", "nationality", "expiry_date"],
+        "rules": [
+          {
+            "id": "passport_validity_6_months",
+            "field": "expiry_date",
+            "operator": "greater_than_days_from_today",
+            "value": 180,
+            "failureMessage": {
+              "en": "Your passport must be valid for at least 6 months.",
+              "ar": "يجب أن يكون جواز السفر صالحاً لمدة 6 أشهر على الأقل."
+            }
+          }
+        ]
+      },
+      "onSuccess": "accommodation_branch",
+      "onFailure": "explain_document_error"
+    },
+    {
+      "id": "explain_document_error",
+      "type": "llm",
+      "agent": "visa_specific_agent",
+      "instruction": {
+        "en": "Explain the document validation failure in simple language and ask the applicant to upload a corrected document.",
+        "ar": "اشرح خطأ التحقق من المستند بلغة بسيطة واطلب من مقدم الطلب تحميل مستند صحيح."
+      },
+      "outputMode": "message",
+      "next": "upload_passport"
+    },
+    {
+      "id": "accommodation_branch",
+      "type": "branch",
+      "rules": [
+        {
+          "id": "host_exists",
+          "condition": {
+            "source": "database",
+            "query": "host_record_exists",
+            "params": ["applicant.email", "passport_number"]
+          },
+          "when": true,
+          "next": "host_confirmation"
+        },
+        {
+          "id": "host_missing",
+          "condition": {
+            "source": "database",
+            "query": "host_record_exists",
+            "params": ["applicant.email", "passport_number"]
+          },
+          "when": false,
+          "next": "explain_accommodation_options"
+        }
+      ]
+    },
+    {
+      "id": "host_confirmation",
+      "type": "form",
+      "title": {
+        "en": "Host confirmation",
+        "ar": "تأكيد المستضيف"
+      },
+      "fields": [
+        {
+          "key": "confirm_host",
+          "type": "boolean",
+          "required": true,
+          "label": {
+            "en": "Confirm that you want to use the existing host record",
+            "ar": "أكد رغبتك في استخدام سجل المستضيف الحالي"
+          }
+        }
+      ],
+      "next": "submit_application"
+    },
+    {
+      "id": "explain_accommodation_options",
+      "type": "llm",
+      "agent": "visa_specific_agent",
+      "instruction": {
+        "en": "Explain that no host record was found. Present the DQ and HFF options clearly.",
+        "ar": "اشرح أنه لم يتم العثور على سجل مستضيف. وضح خيارات DQ و HFF للمستخدم."
+      },
+      "outputMode": "message",
+      "next": "select_accommodation_option"
+    },
+    {
+      "id": "select_accommodation_option",
+      "type": "form",
+      "title": {
+        "en": "Accommodation option",
+        "ar": "خيار السكن"
+      },
+      "fields": [
+        {
+          "key": "accommodation_option",
+          "type": "select",
+          "required": true,
+          "label": {
+            "en": "Accommodation type",
+            "ar": "نوع السكن"
+          },
+          "options": ["hotel", "hosted_by_family_or_friend", "discover_qatar_booking"],
+          "subFields": [
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "hotel"
+              },
+              "fields": [
+                {
+                  "key": "hotel_booking_reference",
+                  "type": "text",
+                  "required": true,
+                  "label": {
+                    "en": "Hotel booking reference",
+                    "ar": "رقم حجز الفندق"
+                  }
+                }
+              ]
+            },
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "hosted_by_family_or_friend"
+              },
+              "fields": [
+                {
+                  "key": "host_email",
+                  "type": "email",
+                  "required": true,
+                  "label": {
+                    "en": "Host email",
+                    "ar": "البريد الإلكتروني للمستضيف"
+                  }
+                },
+                {
+                  "key": "host_relationship",
+                  "type": "select",
+                  "required": true,
+                  "label": {
+                    "en": "Relationship to host",
+                    "ar": "صلة القرابة بالمستضيف"
+                  },
+                  "options": ["family", "friend", "business_contact"]
+                }
+              ]
+            },
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "discover_qatar_booking"
+              },
+              "fields": [
+                {
+                  "key": "dq_booking_reference",
+                  "type": "text",
+                  "required": true,
+                  "label": {
+                    "en": "Discover Qatar booking reference",
+                    "ar": "رقم حجز Discover Qatar"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "submit_application"
+    },
+    {
+      "id": "submit_application",
+      "type": "submit",
+      "title": {
+        "en": "Submit application",
+        "ar": "إرسال الطلب"
+      },
+      "next": null
+    }
+  ]
+}

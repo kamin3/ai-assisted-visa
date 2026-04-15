@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1.0",
+  "visaTypeCode": "family_visit_visa",
+  "startState": "collect_family_visit",
+  "states": [
+    {
+      "id": "collect_family_visit",
+      "type": "form",
+      "title": {
+        "en": "Family visit details",
+        "ar": "تفاصيل زيارة العائلة"
+      },
+      "fields": [
+        {
+          "key": "relationship_to_host",
+          "type": "select",
+          "required": true,
+          "label": {
+            "en": "Relationship to host",
+            "ar": "صلة القرابة بالمستضيف"
+          },
+          "options": ["parent", "spouse", "child", "sibling", "other"]
+        },
+        {
+          "key": "host_email",
+          "type": "email",
+          "required": true,
+          "label": {
+            "en": "Host email",
+            "ar": "البريد الإلكتروني للمستضيف"
+          }
+        }
+      ],
+      "next": "host_lookup_branch"
+    },
+    {
+      "id": "host_lookup_branch",
+      "type": "branch",
+      "rules": [
+        {
+          "id": "host_exists",
+          "condition": {
+            "source": "database",
+            "query": "host_record_exists",
+            "params": ["host_email"]
+          },
+          "when": true,
+          "next": "upload_passport"
+        },
+        {
+          "id": "host_missing",
+          "condition": {
+            "source": "database",
+            "query": "host_record_exists",
+            "params": ["host_email"]
+          },
+          "when": false,
+          "next": "explain_host_options"
+        }
+      ]
+    },
+    {
+      "id": "explain_host_options",
+      "type": "llm",
+      "agent": "visa_specific_agent",
+      "instruction": {
+        "en": "Explain that no host record was found and ask the applicant to confirm host details.",
+        "ar": "اشرح أنه لم يتم العثور على سجل مستضيف واطلب من مقدم الطلب تأكيد بيانات المستضيف."
+      },
+      "outputMode": "message",
+      "next": "collect_family_visit"
+    },
+    {
+      "id": "upload_passport",
+      "type": "document",
+      "title": {
+        "en": "Upload passport",
+        "ar": "تحميل جواز السفر"
+      },
+      "documentType": "passport",
+      "required": true,
+      "validation": {
+        "ocr": true,
+        "extractFields": ["full_name", "passport_number", "nationality", "expiry_date"],
+        "rules": [
+          {
+            "id": "passport_validity_6_months",
+            "field": "expiry_date",
+            "operator": "greater_than_days_from_today",
+            "value": 180,
+            "failureMessage": {
+              "en": "Your passport must be valid for at least 6 months.",
+              "ar": "يجب أن يكون جواز السفر صالحاً لمدة 6 أشهر على الأقل."
+            }
+          }
+        ]
+      },
+      "onSuccess": "submit_application",
+      "onFailure": "explain_document_error"
+    },
+    {
+      "id": "explain_document_error",
+      "type": "llm",
+      "agent": "visa_specific_agent",
+      "instruction": {
+        "en": "Explain the passport validation issue in simple family-visit language.",
+        "ar": "اشرح مشكلة التحقق من جواز السفر بلغة بسيطة لزيارة العائلة."
+      },
+      "outputMode": "message",
+      "next": "upload_passport"
+    },
+    {
+      "id": "submit_application",
+      "type": "submit",
+      "title": {
+        "en": "Submit application",
+        "ar": "إرسال الطلب"
+      },
+      "next": null
+    }
+  ]
+}

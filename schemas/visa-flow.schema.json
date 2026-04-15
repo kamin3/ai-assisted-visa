@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/visa-flow.schema.json",
+  "title": "Visa Flow Schema",
+  "type": "object",
+  "required": ["schemaVersion", "visaTypeCode", "startState", "states"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "visaTypeCode": {
+      "type": "string",
+      "pattern": "^[a-z0-9_\\-]+$"
+    },
+    "startState": {
+      "type": "string"
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/state"
+      }
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "required": ["en"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string" },
+        "ar": { "type": "string" }
+      }
+    },
+    "state": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["form", "document", "branch", "llm", "notify", "submit"]
+        },
+        "title": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "next": {
+          "type": ["string", "null"]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "documentType": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "validation": {
+          "$ref": "#/$defs/documentValidation"
+        },
+        "onSuccess": {
+          "type": "string"
+        },
+        "onFailure": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/branchRule"
+          }
+        },
+        "agent": {
+          "type": "string",
+          "enum": ["recommendation_agent", "visa_specific_agent", "document_agent", "admin_assistant_agent"]
+        },
+        "instruction": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "outputMode": {
+          "type": "string",
+          "enum": ["message", "structured"]
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["key", "type", "required"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "number", "date", "country", "email", "phone", "select", "boolean"]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "label": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subFields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["showWhen", "fields"],
+            "additionalProperties": false,
+            "properties": {
+              "showWhen": {
+                "type": "object",
+                "required": ["field", "equals"],
+                "additionalProperties": false,
+                "properties": {
+                  "field": { "type": "string" },
+                  "equals": { "type": "string" }
+                }
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/field"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "documentValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ocr": {
+          "type": "boolean"
+        },
+        "extractFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/validationRule"
+          }
+        }
+      }
+    },
+    "validationRule": {
+      "type": "object",
+      "required": ["id", "field", "operator", "value", "failureMessage"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string",
+          "enum": ["equals", "not_equals", "greater_than_days_from_today", "less_than_or_equal", "greater_than_or_equal", "in", "not_in"]
+        },
+        "value": {},
+        "failureMessage": {
+          "$ref": "#/$defs/localizedText"
+        }
+      }
+    },
+    "branchRule": {
+      "type": "object",
+      "required": ["id", "condition", "next"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "condition": {
+          "type": "object"
+        },
+        "when": {},
+        "next": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

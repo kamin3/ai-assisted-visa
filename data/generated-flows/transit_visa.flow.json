@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "1.0",
+  "visaTypeCode": "transit_visa",
+  "startState": "collect_application_details",
+  "states": [
+    {
+      "id": "collect_application_details",
+      "type": "form",
+      "title": {
+        "en": "Visa application details",
+        "ar": "تفاصيل طلب التأشيرة"
+      },
+      "fields": [
+        {
+          "key": "email",
+          "type": "email",
+          "required": true,
+          "label": {
+            "en": "Applicant email",
+            "ar": "Applicant email"
+          }
+        },
+        {
+          "key": "phone",
+          "type": "phone",
+          "required": true,
+          "label": {
+            "en": "Applicant phone",
+            "ar": "Applicant phone"
+          }
+        }
+      ],
+      "next": "upload_passport"
+    },
+    {
+      "id": "upload_passport",
+      "type": "document",
+      "title": {
+        "en": "Upload Passport",
+        "ar": "تحميل المستند"
+      },
+      "documentType": "passport",
+      "required": true,
+      "appliesTo": "person",
+      "validation": {
+        "ocr": true,
+        "extractFields": [
+          "full_name",
+          "passport_number",
+          "nationality",
+          "expiry_date"
+        ],
+        "rules": [
+          {
+            "id": "passport_validity_6_months",
+            "field": "expiry_date",
+            "operator": "greater_than_days_from_today",
+            "value": 180,
+            "failureMessage": {
+              "en": "Your passport must be valid for at least 6 months.",
+              "ar": "يجب أن يكون جواز السفر صالحاً لمدة 6 أشهر على الأقل."
+            }
+          }
+        ]
+      },
+      "onSuccess": "collect_accommodation",
+      "onFailure": "explain_passport_error"
+    },
+    {
+      "id": "explain_passport_error",
+      "type": "llm",
+      "agent": "visa_specific_agent",
+      "instruction": {
+        "en": "Explain the Passport validation issue clearly and ask the applicant to correct it or re-upload.",
+        "ar": "اشرح مشكلة التحقق من المستند واطلب من مقدم الطلب تصحيحها أو إعادة التحميل."
+      },
+      "outputMode": "message",
+      "next": "upload_passport"
+    },
+    {
+      "id": "collect_accommodation",
+      "type": "form",
+      "title": {
+        "en": "Accommodation details",
+        "ar": "تفاصيل السكن"
+      },
+      "fields": [
+        {
+          "key": "accommodation_option",
+          "type": "select",
+          "required": true,
+          "label": {
+            "en": "Accommodation type",
+            "ar": "نوع السكن"
+          },
+          "options": [
+            "hff",
+            "booked_accommodation"
+          ],
+          "subFields": [
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "hff"
+              },
+              "fields": [
+                {
+                  "key": "host_email",
+                  "type": "email",
+                  "required": true,
+                  "label": {
+                    "en": "Host email",
+                    "ar": "Host email"
+                  }
+                },
+                {
+                  "key": "host_wait_preference",
+                  "type": "select",
+                  "required": true,
+                  "label": {
+                    "en": "If no host record is found",
+                    "ar": "If no host record is found"
+                  },
+                  "options": [
+                    "wait_for_host_approval",
+                    "choose_booked_accommodation"
+                  ]
+                },
+                {
+                  "key": "hotel_name",
+                  "type": "text",
+                  "required": true,
+                  "label": {
+                    "en": "Hotel name",
+                    "ar": "Hotel name"
+                  }
+                }
+              ]
+            },
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "booked_accommodation"
+              },
+              "fields": [
+                {
+                  "key": "hotel_name",
+                  "type": "text",
+                  "required": true,
+                  "label": {
+                    "en": "Hotel name",
+                    "ar": "Hotel name"
+                  }
+                },
+                {
+                  "key": "booking_reference",
+                  "type": "text",
+                  "required": true,
+                  "label": {
+                    "en": "Booking reference",
+                    "ar": "Booking reference"
+                  }
+                },
+                {
+                  "key": "hotel_name",
+                  "type": "text",
+                  "required": true,
+                  "label": {
+                    "en": "Hotel name",
+                    "ar": "Hotel name"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "submit_application"
+    },
+    {
+      "id": "submit_application",
+      "type": "submit",
+      "title": {
+        "en": "Submit application",
+        "ar": "إرسال الطلب"
+      },
+      "next": null
+    }
+  ]
+}

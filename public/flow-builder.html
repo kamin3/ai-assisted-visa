@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flow Builder | AI-Assisted Visa</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="/assets/hayya-color-logo.svg" alt="Hayya logo">
+          <span>Flow Builder</span>
+        </div>
+        <nav class="nav">
+          <a href="/admin">Admin</a>
+          <a href="/applications">Applications</a>
+          <a class="chat-link" href="http://127.0.0.1:3010/chat">Hayyat chat</a>
+        </nav>
+      </header>
+
+      <main class="main">
+        <section class="page-title">
+          <div>
+            <div class="eyebrow dark">Workflow configuration</div>
+            <h1>Build a visa flow</h1>
+            <p>Create the form, document validation, and accommodation steps that Hayyat will follow in the applicant conversation.</p>
+          </div>
+        </section>
+
+        <section class="grid flow-builder-grid">
+          <div class="panel stack">
+            <h2>Visa type</h2>
+            <label class="field">
+              <span>Select visa type</span>
+              <select id="visa-type-select"></select>
+            </label>
+            <p id="visa-type-summary"></p>
+            <button id="load-existing" class="secondary" type="button">Load existing JSON</button>
+          </div>
+
+          <div class="panel stack">
+            <h2>Generate from stages</h2>
+            <label class="field">
+              <span>Flow title</span>
+              <input id="flow-title" value="Visa application details">
+            </label>
+
+            <section class="stack">
+              <h3>Stage 1: applicant and visa-specific details</h3>
+              <div id="custom-fields" class="stack"></div>
+              <button id="add-custom-field" class="secondary" type="button">Add field</button>
+            </section>
+
+            <section class="stack">
+              <h3>Stage 2: required documents and validation</h3>
+              <p>Each document becomes an upload and AI OCR validation step.</p>
+              <div id="documents" class="stack"></div>
+              <button id="add-document" class="secondary" type="button">Add document</button>
+            </section>
+
+            <section class="stack">
+              <h3>Stage 3: accommodation</h3>
+              <label class="field">
+                <span>Accommodation title</span>
+                <input id="accommodation-title" value="Accommodation details">
+              </label>
+              <div id="accommodation-options" class="stack"></div>
+              <button id="add-accommodation-option" class="secondary" type="button">Add accommodation type</button>
+            </section>
+
+            <div class="action-row">
+              <button id="generate-preview" type="button">Generate JSON preview</button>
+              <button id="save-flow" class="secondary" type="button">Save and attach to visa</button>
+            </div>
+            <p id="save-status"></p>
+          </div>
+        </section>
+
+        <section class="panel stack flow-preview-panel">
+          <h2>JSON preview</h2>
+          <p>Review or edit the generated JSON before saving. This JSON is what Hayyat will follow in the conversation.</p>
+          <textarea id="json-preview" spellcheck="false"></textarea>
+        </section>
+      </main>
+    </div>
+
+    <script src="/flow-builder.js" type="module"></script>
+  </body>
+</html>

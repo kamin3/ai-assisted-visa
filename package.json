@@ -1,0 +1,15 @@
+{
+  "name": "ai-assisted-visa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "admin": "node src/admin-server.js",
+    "dev": "node src/server.js",
+    "start": "node src/server.js",
+    "test:e2e": "node scripts/e2e-system-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

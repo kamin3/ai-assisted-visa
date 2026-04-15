@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin | AI-Assisted Visa</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="/assets/hayya-color-logo.svg" alt="Hayya logo">
+          <span>AI-Assisted Visa</span>
+        </div>
+        <nav class="nav">
+          <a class="chat-link" href="http://127.0.0.1:3010/chat">Personal</a>
+          <a href="/admin">Business</a>
+          <a class="chat-link" href="http://127.0.0.1:3010/chat">Hayyat chat</a>
+          <a href="/admin">Admin</a>
+          <a href="/flow-builder">Flow Builder</a>
+          <a href="/applications">Applications</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <div class="hero-inner">
+          <div class="eyebrow">Admin control room</div>
+          <h1>Shape every visa journey without redeploying.</h1>
+          <p>Activate visa types, tune requirements, and keep Hayyat aligned with the published state-machine flow.</p>
+          <div class="hero-actions">
+            <a class="button-link" href="#admin-panel">Manage visa types</a>
+            <a class="button-link secondary chat-link" href="http://127.0.0.1:3010/chat">Preview Hayyat</a>
+          </div>
+          <div class="image-credit">Doha visual via Wikimedia Commons.</div>
+        </div>
+      </section>
+
+      <main class="main">
+        <section class="page-title" id="admin-panel">
+          <div>
+            <div class="eyebrow dark">Visa catalog</div>
+            <h1>Admin panel</h1>
+            <p>Manage visa types and whether applicants can discover them through Hayyat.</p>
+          </div>
+        </section>
+
+        <section class="journey-strip" aria-label="Admin workflow">
+          <article class="journey-card">
+            <strong>Create</strong>
+            <span>Add a visa type with bilingual metadata.</span>
+          </article>
+          <article class="journey-card">
+            <strong>Activate</strong>
+            <span>Make only published journeys visible to applicants.</span>
+          </article>
+          <article class="journey-card">
+            <strong>Audit</strong>
+            <span>Keep state changes and LLM guidance explainable.</span>
+          </article>
+        </section>
+
+        <section class="grid">
+          <form class="panel stack" id="visa-form">
+            <h2>Add visa type</h2>
+            <div class="field">
+              <label for="code">Code</label>
+              <input id="code" name="code" required placeholder="business_visa">
+            </div>
+            <div class="field">
+              <label for="nameEn">English name</label>
+              <input id="nameEn" name="nameEn" required placeholder="Business Visa">
+            </div>
+            <div class="field">
+              <label for="nameAr">Arabic name</label>
+              <input id="nameAr" name="nameAr" placeholder="تأشيرة أعمال">
+            </div>
+            <div class="field">
+              <label for="descriptionEn">English description</label>
+              <textarea id="descriptionEn" name="descriptionEn" placeholder="For short business visits."></textarea>
+            </div>
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category" name="category">
+                <option value="visit">Visit</option>
+                <option value="business">Business</option>
+                <option value="family">Family</option>
+                <option value="medical">Medical</option>
+                <option value="transit">Transit</option>
+                <option value="event">Event</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="status">Status</label>
+              <select id="status" name="status">
+                <option value="inactive">Inactive</option>
+                <option value="active">Active</option>
+              </select>
+            </div>
+            <button type="submit">Save visa type</button>
+          </form>
+
+          <section class="panel stack">
+            <h2>Visa types</h2>
+            <div class="visa-list" id="visa-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="/admin.js" type="module"></script>
+  </body>
+</html>

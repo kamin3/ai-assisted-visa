@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hayyat | AI-Assisted Visa</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="/assets/hayya-color-logo.svg" alt="Hayya logo">
+          <span>Hayyat</span>
+        </div>
+        <nav class="nav">
+          <a href="/chat">Personal</a>
+          <a href="/admin">Business</a>
+          <a href="/chat">Hayyat chat</a>
+          <a href="/admin">Admin</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <div class="hero-inner">
+          <div class="eyebrow">Hayyat visa assistant</div>
+          <h1>Start your Qatar visa journey with a conversation.</h1>
+          <p>Tell Hayyat who you are, where you live, and why you are coming. The workflow stays auditable while the guidance feels natural.</p>
+          <div class="hero-actions">
+            <a class="button-link" href="#chat-panel">Start here</a>
+            <button id="new-session" class="secondary">New session</button>
+          </div>
+          <div class="image-credit">Doha visual via Wikimedia Commons.</div>
+        </div>
+      </section>
+
+      <main class="main" id="chat-panel">
+        <section class="journey-strip" aria-label="Hayyat journey options">
+          <article class="journey-card">
+            <strong>Flying to Qatar</strong>
+            <span>Find the right e-visa before you travel.</span>
+          </article>
+          <article class="journey-card">
+            <strong>Driving to Qatar</strong>
+            <span>Keep border-entry questions clear and guided.</span>
+          </article>
+          <article class="journey-card">
+            <strong>Accommodation</strong>
+            <span>Explain host, DQ, and HFF options at the right step.</span>
+          </article>
+        </section>
+
+        <section class="chat-layout">
+          <div class="chat-window">
+            <div class="chat-header">
+              <div>
+                <strong>Hayyat</strong>
+                <span>Recommendation agent</span>
+              </div>
+              <span>Arabic / English</span>
+            </div>
+            <div class="messages" id="messages"></div>
+            <form class="composer" id="composer">
+              <input id="message" autocomplete="off" placeholder="I am from India, living in Qatar, and coming for tourism." required>
+              <button type="submit">Send</button>
+            </form>
+          </div>
+
+          <aside class="stack">
+            <section class="mini-hero">
+              <div>
+                <div class="eyebrow">Qatar ready</div>
+                <p>Visa selection, documents, accommodation, and next steps in one guided window.</p>
+              </div>
+            </section>
+            <section class="recommendations panel">
+              <h2>Recommendations</h2>
+              <div class="recommendation-list" id="recommendations"></div>
+            </section>
+            <section class="state-view">
+              <h2>Current state</h2>
+              <div id="current-state">No application yet.</div>
+            </section>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <script src="/chat.js" type="module"></script>
+  </body>
+</html>

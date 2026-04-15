@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "1.0",
+  "visaTypeCode": "transit_visa",
+  "startState": "collect_transit_details",
+  "states": [
+    {
+      "id": "collect_transit_details",
+      "type": "form",
+      "title": {
+        "en": "Transit details",
+        "ar": "تفاصيل العبور"
+      },
+      "fields": [
+        {
+          "key": "layover_hours",
+          "type": "number",
+          "required": true,
+          "label": {
+            "en": "Layover duration in hours",
+            "ar": "مدة التوقف بالساعات"
+          }
+        },
+        {
+          "key": "onward_ticket_reference",
+          "type": "text",
+          "required": true,
+          "label": {
+            "en": "Onward ticket reference",
+            "ar": "رقم مرجع تذكرة المتابعة"
+          }
+        }
+      ],
+      "next": "collect_transit_accommodation"
+    },
+    {
+      "id": "collect_transit_accommodation",
+      "type": "form",
+      "title": {
+        "en": "Transit stay",
+        "ar": "الإقامة أثناء العبور"
+      },
+      "fields": [
+        {
+          "key": "accommodation_option",
+          "type": "select",
+          "required": true,
+          "label": {
+            "en": "Transit stay type",
+            "ar": "نوع الإقامة أثناء العبور"
+          },
+          "options": ["airport_lounge", "airport_hotel", "no_overnight_stay"],
+          "subFields": [
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "airport_lounge"
+              },
+              "fields": [
+                {
+                  "key": "lounge_booking_reference",
+                  "type": "text",
+                  "required": true,
+                  "label": {
+                    "en": "Lounge booking reference",
+                    "ar": "رقم حجز صالة الانتظار"
+                  }
+                }
+              ]
+            },
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "airport_hotel"
+              },
+              "fields": [
+                {
+                  "key": "airport_hotel_reference",
+                  "type": "text",
+                  "required": true,
+                  "label": {
+                    "en": "Airport hotel reference",
+                    "ar": "رقم حجز فندق المطار"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "submit_application"
+    },
+    {
+      "id": "submit_application",
+      "type": "submit",
+      "title": {
+        "en": "Submit application",
+        "ar": "إرسال الطلب"
+      },
+      "next": null
+    }
+  ]
+}

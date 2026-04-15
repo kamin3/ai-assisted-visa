@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "1.0",
+  "visaTypeCode": "medical_treatment_visa",
+  "startState": "collect_medical_visit",
+  "states": [
+    {
+      "id": "collect_medical_visit",
+      "type": "form",
+      "title": {
+        "en": "Medical visit details",
+        "ar": "تفاصيل الزيارة الطبية"
+      },
+      "fields": [
+        {
+          "key": "hospital_name",
+          "type": "text",
+          "required": true,
+          "label": {
+            "en": "Hospital or clinic name",
+            "ar": "اسم المستشفى أو العيادة"
+          }
+        },
+        {
+          "key": "appointment_reference",
+          "type": "text",
+          "required": true,
+          "label": {
+            "en": "Appointment reference",
+            "ar": "رقم مرجع الموعد"
+          }
+        }
+      ],
+      "next": "upload_passport"
+    },
+    {
+      "id": "upload_passport",
+      "type": "document",
+      "title": {
+        "en": "Upload passport",
+        "ar": "تحميل جواز السفر"
+      },
+      "documentType": "passport",
+      "required": true,
+      "validation": {
+        "ocr": true,
+        "extractFields": ["full_name", "passport_number", "nationality", "expiry_date"],
+        "rules": [
+          {
+            "id": "passport_validity_6_months",
+            "field": "expiry_date",
+            "operator": "greater_than_days_from_today",
+            "value": 180,
+            "failureMessage": {
+              "en": "Your passport must be valid for at least 6 months.",
+              "ar": "يجب أن يكون جواز السفر صالحاً لمدة 6 أشهر على الأقل."
+            }
+          }
+        ]
+      },
+      "onSuccess": "collect_medical_accommodation",
+      "onFailure": "explain_document_error"
+    },
+    {
+      "id": "collect_medical_accommodation",
+      "type": "form",
+      "title": {
+        "en": "Medical accommodation",
+        "ar": "السكن أثناء العلاج"
+      },
+      "fields": [
+        {
+          "key": "accommodation_option",
+          "type": "select",
+          "required": true,
+          "label": {
+            "en": "Accommodation type",
+            "ar": "نوع السكن"
+          },
+          "options": ["hospital_arranged", "hotel_near_hospital", "hosted_by_family"],
+          "subFields": [
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "hospital_arranged"
+              },
+              "fields": [
+                {
+                  "key": "hospital_contact_email",
+                  "type": "email",
+                  "required": true,
+                  "label": {
+                    "en": "Hospital contact email",
+                    "ar": "البريد الإلكتروني للتواصل مع المستشفى"
+                  }
+                }
+              ]
+            },
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "hotel_near_hospital"
+              },
+              "fields": [
+                {
+                  "key": "hotel_booking_reference",
+                  "type": "text",
+                  "required": true,
+                  "label": {
+                    "en": "Hotel booking reference",
+                    "ar": "رقم حجز الفندق"
+                  }
+                }
+              ]
+            },
+            {
+              "showWhen": {
+                "field": "accommodation_option",
+                "equals": "hosted_by_family"
+              },
+              "fields": [
+                {
+                  "key": "host_email",
+                  "type": "email",
+                  "required": true,
+                  "label": {
+                    "en": "Host email",
+                    "ar": "البريد الإلكتروني للمستضيف"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "submit_application"
+    },
+    {
+      "id": "explain_document_error",
+      "type": "llm",
+      "agent": "visa_specific_agent",
+      "instruction": {
+        "en": "Explain the passport validation issue in simple medical-travel language.",
+        "ar": "اشرح مشكلة التحقق من جواز السفر بلغة بسيطة للمسافر للعلاج."
+      },
+      "outputMode": "message",
+      "next": "upload_passport"
+    },
+    {
+      "id": "submit_application",
+      "type": "submit",
+      "title": {
+        "en": "Submit application",
+        "ar": "إرسال الطلب"
+      },
+      "next": null
+    }
+  ]
+}
